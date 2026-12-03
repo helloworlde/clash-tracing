@@ -50,6 +50,7 @@ func InitClickhouse(
 		}
 		return nil, err
 	}
+	log.Println("初始化 Clickhouse 成功")
 	return conn, nil
 }
 
@@ -60,7 +61,7 @@ func HandleMetricsDataByClickhouse(typeName string, data []byte) error {
 		log.Error("反序列化日志错误：", err)
 		return err
 	}
-
+	log.Println("接收到数据类型: ", typeName)
 	switch typeName {
 	case "Traffic":
 		saveTraffic(tempObj)
@@ -99,7 +100,7 @@ func saveProxyDial(data map[string]interface{}) {
 	ctx := clickhouse.Context(context.Background(), clickhouse.WithStdAsync(false))
 
 	_, err := client.ExecContext(ctx, `
-    INSERT INTO clash.proxy_dial (type, address, chain, duration, host, id, proxy)
+    INSERT INTO clash.proxy_dial (type, address, chain, duration, host, id, proxy)	
     VALUES (?, ?, ?, ?, ?, ?, ?)
 `, data["type"], data["address"], data["chain"], data["duration"], data["host"], data["id"], data["proxy"])
 
